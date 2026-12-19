@@ -4111,111 +4111,311 @@ IPAWEB_SERVER_PY_EOF
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>IPA / APK 下载</title>
+<title>应用下载 · IPA / APK</title>
+<script>(function(){var r=document.documentElement;try{var t=localStorage.getItem('ipaweb.theme');if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}catch(e){}})();</script>
 <style>
-:root {
-  --bg: #f5f6f8; --card: #ffffff; --text: #1d1d1f; --muted: #6e6e73; --line: #e3e4e8;
-  --accent: #0a66e8; --accent-text: #ffffff; --ok: #1f9d55; --err: #d93025; --warn: #b26a00;
-  --bar: #e8ecf3; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.04);
-  --android: #1f9d55;
+:root{
+  color-scheme:light;
+  --page:#E7E5E0;--panel:#F7F6F3;--card:rgba(22,21,27,.045);--tile:#F2F0EC;--field:rgba(255,255,255,.78);
+  --ink:#16151B;--ink-2:rgba(22,21,27,.66);--ink-3:rgba(22,21,27,.46);
+  --line:rgba(22,21,27,.08);--line-2:rgba(22,21,27,.17);
+  --pill:rgba(22,21,27,.055);--pill-h:rgba(22,21,27,.09);
+  --on:#16151B;--on-ink:#F7F6F3;
+  --accent:#6A57F2;--accent-soft:rgba(106,87,242,.12);--accent-ink:#5743DE;
+  --ios:#6A57F2;--android:#119C72;
+  --ok:#0E8A63;--ok-soft:rgba(17,156,114,.12);--warn:#B25E0E;--warn-soft:rgba(214,115,30,.13);
+  --bad:#D23A55;--bad-soft:rgba(217,58,85,.1);
+  --grad:linear-gradient(115deg,#7B61FF,#3D8BFF 55%,#1FB89A);
+  --shadow:0 18px 50px -24px rgba(40,30,80,.22);--r:20px;--ease:cubic-bezier(.22,1,.36,1);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111214; --card: #1c1d20; --text: #f2f2f4; --muted: #a0a0a8; --line: #2c2d32;
-    --accent: #4b8dff; --accent-text: #0b0c0e; --ok: #3ccf7b; --err: #ff6b5e; --warn: #f0b04a;
-    --bar: #2a2c31; --shadow: none; --android: #3ccf7b;
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#000;--panel:#0F0F10;--card:rgba(255,255,255,.05);--tile:#161618;--field:rgba(255,255,255,.04);
+    --ink:#F4F0E8;--ink-2:rgba(244,240,232,.68);--ink-3:rgba(244,240,232,.44);
+    --line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.17);
+    --pill:rgba(255,255,255,.06);--pill-h:rgba(255,255,255,.1);
+    --on:#F4F0E8;--on-ink:#0B0C12;
+    --accent:#B7A4FF;--accent-soft:rgba(183,164,255,.15);--accent-ink:#C9BCFF;
+    --ios:#B7A4FF;--android:#7EE8C0;
+    --ok:#7EE8C0;--ok-soft:rgba(126,232,192,.12);--warn:#FFB26B;--warn-soft:rgba(255,178,107,.12);
+    --bad:#FF7D8C;--bad-soft:rgba(255,125,140,.12);
+    --grad:linear-gradient(115deg,#B7A4FF,#7DB4FF 55%,#A5F2D3);
+    --shadow:0 22px 60px -24px rgba(0,0,0,.8);
   }
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body {
-  background: var(--bg); color: var(--text);
-  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#000;--panel:#0F0F10;--card:rgba(255,255,255,.05);--tile:#161618;--field:rgba(255,255,255,.04);
+  --ink:#F4F0E8;--ink-2:rgba(244,240,232,.68);--ink-3:rgba(244,240,232,.44);
+  --line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.17);
+  --pill:rgba(255,255,255,.06);--pill-h:rgba(255,255,255,.1);
+  --on:#F4F0E8;--on-ink:#0B0C12;
+  --accent:#B7A4FF;--accent-soft:rgba(183,164,255,.15);--accent-ink:#C9BCFF;
+  --ios:#B7A4FF;--android:#7EE8C0;
+  --ok:#7EE8C0;--ok-soft:rgba(126,232,192,.12);--warn:#FFB26B;--warn-soft:rgba(255,178,107,.12);
+  --bad:#FF7D8C;--bad-soft:rgba(255,125,140,.12);
+  --grad:linear-gradient(115deg,#B7A4FF,#7DB4FF 55%,#A5F2D3);
+  --shadow:0 22px 60px -24px rgba(0,0,0,.8);
 }
-.wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 60px; }
-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-header h1 { font-size: 20px; margin: 0; font-weight: 650; letter-spacing: .2px; }
-.tabs { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
-.tabs button { border: 0; background: none; padding: 5px 12px; border-radius: 7px; font-size: 14px; color: var(--muted); font-weight: 500; }
-.tabs button.on { background: var(--accent); color: var(--accent-text); font-weight: 600; }
-.tabs button.on.android { background: var(--android); color: #fff; }
-.chip { font-size: 13px; padding: 3px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
-.chip.ok { color: var(--ok); } .chip.err { color: var(--err); }
-.badge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); color: var(--muted); vertical-align: middle; margin-left: 5px; font-weight: 500; }
-.badge.ios { color: var(--accent); border-color: var(--accent); }
-.badge.apk { color: var(--android); border-color: var(--android); }
-.badge.xapk { color: var(--warn); border-color: var(--warn); }
-.spacer { flex: 1; }
-button, .btn {
-  font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--text);
-  padding: 7px 14px; border-radius: 9px; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-block;
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--ink);font:14.5px/1.55 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Source Han Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--on);color:var(--on-ink)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+a{color:var(--accent-ink)}
+code{background:var(--pill);padding:1px 6px;border-radius:6px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em}
+.spacer{flex:1}
+
+/* ===== 页面骨架：左侧导航 + 右侧整页工作区 ===== */
+.shell{display:flex;align-items:flex-start;gap:8px;padding:16px;min-height:100vh}
+.side{position:sticky;top:16px;flex:none;width:224px;height:calc(100vh - 32px);height:calc(100dvh - 32px);display:flex;flex-direction:column;padding:20px 16px 16px;border-radius:var(--r);background:var(--panel)}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-width:0;color:inherit;text-decoration:none;border-radius:10px}
+.logo{flex:none;width:30px;height:30px;border-radius:10px;background:var(--grad);display:grid;place-items:center;box-shadow:0 8px 18px -10px rgba(80,60,200,.65)}
+.logo:after{content:"";display:block;border-left:9px solid #fff;border-top:5.5px solid transparent;border-bottom:5.5px solid transparent;margin-left:2.5px}
+.brand-w{display:flex;flex-direction:column;min-width:0;line-height:1.14}
+.brand-w b{font-size:16px;font-weight:760;letter-spacing:-.03em}
+.brand-w i{font-style:normal;font-size:11.5px;font-weight:550;color:var(--ink-3);letter-spacing:0}
+.side-actions{display:none;align-items:center;gap:6px}
+.side-scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;margin:22px -8px 0;padding:0 8px}
+.side-scroll::-webkit-scrollbar{display:none}
+.side-h{margin:16px 8px 5px;font-size:11.5px;font-weight:600;color:var(--ink-3);letter-spacing:.02em}
+.side-h:first-child{margin-top:0}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-i{display:flex;align-items:center;gap:9px;min-height:34px;padding:5px 9px;border-radius:10px;font-size:13.5px;font-weight:550;color:var(--ink-2);text-decoration:none;transition:background-color .16s,color .16s}
+.nav-i svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav-i:hover,.nav-i.is-on{background:var(--pill);color:var(--ink)}
+.nav-i .n{margin-left:auto;font-size:11px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink-2);background:var(--panel);padding:1px 7px;border-radius:999px;line-height:1.55}
+.side-note{margin:12px 8px 0;font-size:11.5px;line-height:1.75;color:var(--ink-3)}
+.side-foot{flex:none;padding-top:14px}
+.status-card{padding:12px;border-radius:14px;background:var(--pill)}
+.status-top{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:650;color:var(--ink)}
+.led{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft);flex:none}
+.status-s{margin:5px 0 0 14px;font-size:11px;line-height:1.5;color:var(--ink-3);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.side-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;padding:0 2px}
+.side-k{font-size:11px;color:var(--ink-3);font-weight:550}
+.tool{flex:none;width:34px;height:34px;padding:0;border-radius:999px;border:0;display:inline-flex;align-items:center;justify-content:center;background:var(--pill);color:var(--ink-2);cursor:pointer;transition:background-color .16s,color .16s,transform .4s var(--ease)}
+.tool:hover{background:var(--pill-h);color:var(--ink)}
+.tool:active{transform:scale(.92)}
+.tool svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool .ic-moon{display:none}
+.tool.is-dark .ic-sun{display:none}
+.tool.is-dark .ic-moon{display:block}
+
+.main{flex:1;min-width:0;min-height:calc(100vh - 32px);padding:26px 28px 30px;border-radius:var(--r);background:var(--panel);display:flex;flex-direction:column}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.head-l{min-width:0;max-width:780px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--ink-3)}
+.eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--grad)}
+h1{margin:10px 0 0;font-size:clamp(28px,2.6vw,38px);line-height:1.12;font-weight:780;letter-spacing:-.04em}
+.lead{margin:12px 0 0;max-width:760px;font-size:13.5px;line-height:1.68;color:var(--ink-2)}
+.head-r{flex:none;display:flex;align-items:center;gap:8px;padding-top:4px}
+.pill-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--pill);color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .16s,color .16s}
+.pill-btn:hover{background:var(--pill-h);color:var(--ink)}
+.pill-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;max-width:min(330px,100%);height:30px;padding:0 12px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--pill);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.chip:before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.65}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.ok:before{opacity:1}
+.chip.err{background:var(--bad-soft);color:var(--bad)}
+.chip.err:before{opacity:1}
+.banner{margin-top:14px;padding:11px 14px;border-radius:12px;font-size:13px;line-height:1.55;background:var(--warn-soft);color:var(--warn);overflow-wrap:anywhere}
+.banner.err{background:var(--warn-soft);color:var(--warn)}
+
+/* ===== 工作区：左搜索 + 任务，右搜索结果 ===== */
+.ws{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);grid-template-areas:"search results" "jobs results";gap:14px;margin-top:16px;align-items:stretch}
+.panel{background:var(--card);border-radius:var(--r);padding:22px;min-width:0}
+.composer{grid-area:search;scroll-margin-top:16px}
+.queue{grid-area:jobs;display:flex;flex-direction:column;scroll-margin-top:16px}
+.results-panel{grid-area:results;display:flex;flex-direction:column;scroll-margin-top:16px}
+.p-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 12px;margin-bottom:16px;flex-wrap:wrap}
+.kicker{margin:0 0 5px;font-size:11px;font-weight:650;letter-spacing:.09em;color:var(--ink-3)}
+.p-head h2{margin:0;font-size:19px;line-height:1.25;font-weight:720;letter-spacing:-.03em}
+.p-head>.chip{height:26px;padding:0 11px;font-size:11.5px;font-weight:600}
+
+.tabs{flex:none;display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:var(--pill);max-width:100%}
+.tabs button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font:inherit;font-size:12px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;box-shadow:none;transition:background-color .18s,color .18s}
+.tabs button:hover{background:var(--pill-h);color:var(--ink);transform:none}
+.tabs button:before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
+#tabIos:before{background:var(--ios)}
+#tabAndroid:before{background:var(--android)}
+.tabs button.on,.tabs button.on:hover,.tabs button.on.android{background:var(--on);color:var(--on-ink)}
+.tabs button.on:before{opacity:1}
+
+/* 搜索栏 */
+.search{display:flex;flex-direction:column;gap:8px}
+.search select{display:block;width:100%;max-width:none}
+.search-line{display:flex;gap:8px;align-items:stretch}
+.search .field{position:relative;flex:1;min-width:0}
+.field-ic{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--ink-3);pointer-events:none}
+.field-ic svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+input,select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0;outline:none;transition:border-color .16s,box-shadow .16s,background-color .16s}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);background:var(--panel)}
+input:focus-visible,select:focus-visible{outline:none}
+#q{display:block;width:100%;height:46px;padding:0 16px 0 41px;border-radius:999px;font-size:14px}
+#q::placeholder{color:var(--ink-3)}
+select{display:block;width:100%;height:44px;padding:0 36px 0 14px;border-radius:13px;font-size:12.5px;cursor:pointer;appearance:none;-webkit-appearance:none;background-color:var(--field);background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+select:focus{background-color:var(--panel)}
+.search .primary{flex:none;height:46px;padding:0 22px}
+.hint{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.72;color:var(--ink-3);overflow-wrap:anywhere}
+.hint:empty{display:none}
+
+/* 按钮 */
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 15px;border-radius:999px;border:1px solid transparent;background:var(--pill);color:var(--ink);font:inherit;font-size:12.5px;font-weight:650;line-height:1;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background-color .16s,color .16s,border-color .16s,transform .16s var(--ease),opacity .16s}
+button:hover,.btn:hover{background:var(--pill-h);transform:translateY(-1px)}
+button.primary,.btn.primary{background:var(--on);color:var(--on-ink);font-weight:700;box-shadow:0 10px 22px -14px rgba(0,0,0,.5)}
+button.primary:hover,.btn.primary:hover{background:var(--on);opacity:.9}
+button:disabled{opacity:.5;cursor:default;transform:none!important}
+button.small{height:32px;padding:0 12px;font-size:11.5px}
+button.link{height:30px;padding:0 10px;background:transparent;color:var(--ink-3);font-weight:600;font-size:12px}
+button.link:hover{background:var(--pill);color:var(--ink);transform:none}
+
+/* 空状态 */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:260px;padding:26px 18px;border-radius:16px;background:var(--panel);border:1px dashed var(--line-2)}
+.queue .empty{min-height:180px}
+.empty-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--pill);color:var(--ink-2);margin-bottom:12px}
+.empty-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.empty b{font-size:13.5px;font-weight:650;color:var(--ink)}
+.empty p{margin:6px 0 0;max-width:330px;font-size:12px;line-height:1.68;color:var(--ink-3);overflow-wrap:anywhere}
+
+/* 搜索结果 */
+.results{display:flex;flex-direction:column;gap:9px;flex:1;min-height:0}
+.app{display:flex;gap:13px;align-items:center;padding:13px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 28px -26px rgba(0,0,0,.4);transition:transform .22s var(--ease),border-color .16s,box-shadow .22s}
+.app:hover{transform:translateY(-1px);border-color:var(--line-2);box-shadow:0 16px 32px -26px rgba(0,0,0,.45)}
+.app-ic{flex:none;width:56px;height:56px;border-radius:15px;overflow:hidden;background:var(--pill);box-shadow:inset 0 0 0 1px var(--line)}
+.app-ic img{display:block;width:100%;height:100%;object-fit:cover;border-radius:15px;background:var(--pill)}
+.app .meta{flex:1;min-width:0}
+.name-row{display:flex;align-items:center;gap:6px;min-width:0}
+.name{min-width:0;font-size:14px;font-weight:680;letter-spacing:-.015em;line-height:1.4;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.035em;line-height:1}
+.badge.ios{background:var(--accent-soft);color:var(--accent-ink)}
+.badge.apk{background:var(--ok-soft);color:var(--ok)}
+.badge.xapk{background:var(--warn-soft);color:var(--warn)}
+.sub{font-size:11.5px;line-height:1.58;color:var(--ink-3);overflow-wrap:anywhere}
+.app .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .name-row+.sub{margin-top:3px}
+.app .sub-2{color:var(--ink-2)}
+.acts{display:flex;gap:6px;flex:none;align-items:center}
+.app .acts{flex-wrap:wrap;justify-content:flex-end}
+
+/* 下载任务 */
+#jobs{display:flex;flex-direction:column;gap:9px;flex:1}
+.job{padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 28px -26px rgba(0,0,0,.4)}
+.job-top{display:flex;gap:11px;align-items:flex-start}
+.job-ic{flex:none;width:42px;height:42px;border-radius:12px;overflow:hidden;background:var(--pill);box-shadow:inset 0 0 0 1px var(--line)}
+.job-ic img{display:block;width:100%;height:100%;object-fit:cover;border-radius:12px;background:var(--pill)}
+.job .meta{flex:1;min-width:0}
+.job .name{font-size:13.5px}
+.ver-tag{flex:none;font-size:11px;font-weight:600;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.job .sub{margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job-line{margin-top:5px;font-size:12px;line-height:1.6;color:var(--ink-2);overflow-wrap:anywhere}
+.st-done{color:var(--ok);font-weight:650}
+.st-error{color:var(--bad);font-weight:600}
+.st-queued{color:var(--warn);font-weight:600}
+.bar{height:6px;background:var(--pill);border-radius:999px;overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--grad);transition:width .6s var(--ease)}
+.job-err{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bad-soft);color:var(--bad);font-size:11.5px;line-height:1.55;overflow-wrap:anywhere}
+.job .acts{justify-content:flex-end;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+.job .acts:empty{display:none}
+
+/* 底部说明 */
+.foot{margin-top:auto;padding-top:20px}
+#foot{margin:0;font-size:11.5px;line-height:1.75;color:var(--ink-3)}
+
+/* ===== 登录页 ===== */
+body.login-mode{background:var(--page)}
+.login-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px;background:radial-gradient(900px 420px at 15% -10%,rgba(123,97,255,.13),transparent 60%),radial-gradient(800px 420px at 100% 110%,rgba(31,184,154,.13),transparent 55%),var(--page)}
+.login-card{width:100%;max-width:410px;background:var(--panel);border-radius:24px;padding:32px 30px 28px;box-shadow:var(--shadow)}
+.login-brand{display:flex;align-items:center;gap:11px;margin-bottom:22px}
+.login-brand b{display:block;font-size:18px;font-weight:760;letter-spacing:-.03em;line-height:1.2}
+.login-brand i{font-style:normal;font-size:11.5px;font-weight:550;color:var(--ink-3)}
+.login-card h1{margin:0;font-size:25px;line-height:1.25;letter-spacing:-.035em;font-weight:780}
+.login-card .sub{margin:8px 0 0;font-size:13px;line-height:1.65;color:var(--ink-2)}
+.login-card label{display:block;margin:18px 0 7px;font-size:12.5px;font-weight:650;color:var(--ink)}
+.login-card input{display:block;width:100%;height:46px;padding:0 14px;border-radius:13px;font-size:15px}
+.login-card .primary{width:100%;height:46px;margin-top:18px;font-size:14px}
+.login-card .msg{margin-top:12px;min-height:0;font-size:12.5px;line-height:1.55;color:var(--bad)}
+.login-card .msg:empty{display:none}
+.login-tip{margin:16px 0 0;font-size:11.5px;line-height:1.75;color:var(--ink-3)}
+.login-tip code{font-size:11px;white-space:nowrap;word-break:normal}
+.login-foot{margin:18px 0 0;font-size:11.5px;color:var(--ink-3);text-align:center;letter-spacing:.02em}
+
+/* ===== 弹窗：历史版本 / 文件分享 ===== */
+dialog{border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--ink);padding:0;width:min(580px,calc(100vw - 28px));max-height:min(82vh,720px);box-shadow:var(--shadow);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column;animation:dlg-in .24s var(--ease)}
+dialog::backdrop{background:rgba(10,8,20,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+@keyframes dlg-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.dlg-head{flex:none;display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line);font-size:14px;font-weight:680;letter-spacing:-.015em}
+.dlg-head>span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlg-body{flex:1;min-height:0;padding:10px 18px 18px;overflow:auto;overscroll-behavior:contain}
+.dlg-body>.empty{min-height:220px;margin-top:8px}
+.dlg-note{margin:2px 0 8px;font-size:11.5px;line-height:1.65;color:var(--ink-3)}
+.ver{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ver:last-child{border-bottom:0;padding-bottom:2px}
+.ver .v{flex:1;min-width:0;line-height:1.6;word-break:break-word;overflow-wrap:anywhere}
+.ver .v code{font-size:11.5px;border-radius:7px;padding:2px 7px;color:var(--ink-2)}
+.ver-t{font-weight:650;font-size:13px}
+.ver .sub{display:block;margin-top:1px}
+.ver .acts{flex:none}
+.cur-tag{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-size:10px;font-weight:700;vertical-align:1px}
+.ver-meta{font-size:11px;color:var(--ink-3)}
+
+/* ===== 响应式 ===== */
+@media (max-width:1100px){
+  .ws{grid-template-columns:minmax(0,1fr);grid-template-areas:"search" "results" "jobs"}
 }
-button:hover, .btn:hover { border-color: var(--muted); }
-button.primary, .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
-button:disabled { opacity: .5; cursor: default; }
-button.small { padding: 4px 10px; font-size: 13px; }
-button.link { border: 0; background: none; color: var(--muted); padding: 4px 6px; }
-input, select {
-  font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line);
-  border-radius: 10px; padding: 10px 12px; min-width: 0;
+@media (max-width:920px){
+  .shell{flex-direction:column;padding:10px;gap:8px}
+  .side{position:static;width:100%;height:auto;flex-direction:row;align-items:center;justify-content:space-between;padding:11px 12px 11px 14px;border-radius:18px}
+  .side-top{flex:1;padding:0}
+  .side-actions{display:flex}
+  .side-scroll,.side-foot{display:none}
+  .main{width:100%;min-height:0;padding:20px 16px 26px;border-radius:18px}
+  h1{font-size:28px}
+  .head{flex-wrap:wrap;gap:12px}
+  .head-l{max-width:none}
+  .head-r{flex:none;flex-wrap:wrap;padding-top:0}
+  .lead{font-size:13px}
 }
-input { width: 100%; }
-select { flex: none; max-width: 210px; cursor: pointer; }
-input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
-.search { display: flex; gap: 8px; margin-bottom: 8px; }
-.hint { font-size: 13px; color: var(--muted); margin: 0 0 18px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
-.results { display: grid; gap: 10px; }
-.app { display: flex; gap: 12px; align-items: center; padding: 12px; }
-.app img { width: 56px; height: 56px; border-radius: 13px; flex: none; background: var(--bar); object-fit: cover; }
-.app .meta { flex: 1; min-width: 0; }
-.app .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app .sub { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app .acts { display: flex; gap: 6px; flex: none; }
-h2 { font-size: 15px; margin: 26px 0 10px; color: var(--muted); font-weight: 600; }
-.job { padding: 12px; display: flex; gap: 12px; align-items: center; }
-.job + .job { border-top: 1px solid var(--line); }
-.job img { width: 40px; height: 40px; border-radius: 9px; flex: none; background: var(--bar); object-fit: cover; }
-.job .meta { flex: 1; min-width: 0; }
-.job .acts { display: flex; gap: 6px; flex: none; align-items: center; }
-.bar { height: 6px; background: var(--bar); border-radius: 9px; overflow: hidden; margin-top: 6px; }
-.bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .6s; }
-.st-done { color: var(--ok); } .st-error { color: var(--err); } .st-queued { color: var(--warn); }
-.empty { padding: 22px; text-align: center; color: var(--muted); font-size: 14px; }
-.login { max-width: 360px; margin: 12vh auto 0; padding: 26px 22px; }
-.login h1 { font-size: 20px; margin: 0 0 16px; }
-.login form { display: grid; gap: 10px; }
-.msg { font-size: 14px; color: var(--err); min-height: 1.5em; }
-.banner { padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; border: 1px solid var(--line); background: var(--card); }
-.banner.err { color: var(--err); }
-dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); padding: 0; width: min(560px, calc(100vw - 32px)); }
-dialog::backdrop { background: rgba(0,0,0,.35); }
-.dlg-head { display: flex; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
-.dlg-body { padding: 8px 16px 16px; max-height: 60vh; overflow: auto; }
-.ver { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-.ver code { font-size: 13px; color: var(--muted); }
-.ver .v { flex: 1; min-width: 0; word-break: break-all; }
-@media (max-width: 560px) {
-  .search { flex-wrap: wrap; }
-  select { max-width: none; width: 100%; }
-  .app { flex-wrap: wrap; }
-  .app .acts { width: 100%; }
-  .app .acts button { flex: 1; }
-  .job { flex-wrap: wrap; }
-  .job .acts { width: 100%; justify-content: flex-end; }
+@media (max-width:560px){
+  .panel{padding:16px;border-radius:18px}
+  .chip{max-width:100%}
+  .search-line{gap:7px}
+  .search .primary{padding:0 17px}
+  .tabs button{padding:0 10px}
+  .app{flex-wrap:wrap;align-items:flex-start;gap:11px;padding:12px}
+  .app-ic{width:50px;height:50px;border-radius:13px}
+  .app .meta{flex:1 1 160px}
+  .app .acts{width:100%;padding-top:10px;border-top:1px solid var(--line)}
+  .app .acts button{flex:1}
+  .job{padding:13px}
+  .job .acts button{flex:1}
+  .login-card{padding:26px 22px 22px;border-radius:20px}
+  dialog{border-radius:20px}
+  .dlg-head{padding:14px 16px}
+  .dlg-body{padding:10px 16px 16px}
 }
+@media (max-width:380px){
+  .tabs{width:100%}
+  .tabs button{flex:1}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="wrap" id="root"></div>
+<div id="root"></div>
 
 <dialog id="verDlg">
-  <div class="dlg-head"><span id="verTitle">历史版本</span><span class="spacer"></span><button class="link" onclick="verDlg.close()">关闭</button></div>
+  <div class="dlg-head"><span id="verTitle">历史版本</span><button class="link" type="button" onclick="verDlg.close()">关闭</button></div>
   <div class="dlg-body" id="verBody"></div>
 </dialog>
 
 <dialog id="shareDlg">
-  <div class="dlg-head"><span id="shareTitle">上传到文件分享</span><span class="spacer"></span><button class="link" onclick="shareDlg.close()">关闭</button></div>
+  <div class="dlg-head"><span id="shareTitle">上传到文件分享</span><button class="link" type="button" onclick="shareDlg.close()">关闭</button></div>
   <div class="dlg-body" id="shareBody"></div>
 </dialog>
 
@@ -4240,6 +4440,55 @@ let apkSource = store.get("ipaweb.apk_source", "auto");
 let lastStatus = null;
 let hasShare = false;
 let androidResultsMap = {};
+
+// ---------------- 深浅色（默认跟系统，点太阳/月亮后记住手动选择） ----------------
+const themeRoot = document.documentElement;
+const themeMq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+function curTheme() {
+  const t = themeRoot.getAttribute("data-theme");
+  return (t === "dark" || t === "light") ? t : (themeMq && themeMq.matches ? "dark" : "light");
+}
+function paintTheme() {
+  const dark = curTheme() === "dark";
+  document.querySelectorAll(".js-theme").forEach(b => {
+    b.classList.toggle("is-dark", dark);
+    const s = dark ? "切换到浅色" : "切换到深色";
+    b.setAttribute("aria-label", s); b.title = s;
+  });
+}
+function toggleTheme() {
+  const n = curTheme() === "dark" ? "light" : "dark";
+  themeRoot.setAttribute("data-theme", n);
+  try { localStorage.setItem("ipaweb.theme", n); } catch (e) {}
+  paintTheme();
+}
+root.addEventListener("click", e => {
+  const b = e.target && e.target.closest ? e.target.closest(".js-theme") : null;
+  if (b) toggleTheme();
+});
+if (themeMq && themeMq.addEventListener) themeMq.addEventListener("change", paintTheme);
+
+const THEME_ICONS = '<svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8 8 0 1 1 9.8 4a6.4 6.4 0 0 0 10.2 10.2z"/></svg>';
+const IC = {
+  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>',
+  box: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4-8 4-8-4z"/><path d="M4 8v8l8 4 8-4V8"/><path d="M12 12v8"/></svg>',
+  down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>',
+};
+function emptyState(icon, title, text) {
+  return `<div class="empty"><div class="empty-ic" aria-hidden="true">${icon}</div><b>${esc(title)}</b><p>${esc(text)}</p></div>`;
+}
+function setTxt(sel, v) { const e = $(sel); if (e) e.textContent = v; }
+function setActiveNav(href) { document.querySelectorAll(".nav-i").forEach(a => a.classList.toggle("is-on", a.getAttribute("href") === href)); }
+function platformEmptyText() {
+  return platformMode === "android"
+    ? "输入安卓 App 名字、包名（如 com.tencent.mm）、商店链接、GitHub 仓库或 .apk / .xapk 直链。"
+    : "输入 App 名字，或粘贴 App Store 链接 / Bundle ID。";
+}
+function resetResults() {
+  const box = $("#results");
+  if (box) box.innerHTML = emptyState(IC.search, "搜点什么", platformEmptyText());
+  setTxt("#resCount", "等着搜索"); setTxt("#navRes", "0");
+}
 
 async function api(path, opt = {}) {
   const isPost = Boolean(opt.body);
@@ -4294,15 +4543,24 @@ async function api(path, opt = {}) {
 // ---------------- 登录 ----------------
 function showLogin() {
   stopPoll();
+  document.body.classList.add("login-mode");
   root.innerHTML = `
-    <div class="card login">
-      <h1>IPA / APK 下载</h1>
-      <form id="lf">
-        <input type="password" id="pw" placeholder="网页密码" autocomplete="current-password" autofocus>
-        <button class="primary" type="submit">进入</button>
-        <div class="msg" id="lmsg"></div>
-      </form>
-    </div>`;
+    <main class="login-wrap">
+      <section class="login-card">
+        <div class="login-brand"><span class="logo" aria-hidden="true"></span><span><b>应用下载</b><i>IPA · APK 直取</i></span></div>
+        <h1>进入 <span class="grad">应用下载</span></h1>
+        <p class="sub">输入安装时设置的那一个网页密码，就能接着用这台 VPS 取应用。</p>
+        <form id="lf">
+          <label for="pw">网页密码</label>
+          <input type="password" id="pw" placeholder="网页密码" autocomplete="current-password" autofocus>
+          <button class="primary" type="submit">进入</button>
+          <div class="msg" id="lmsg" role="alert"></div>
+        </form>
+        <p class="login-tip">忘了密码：在 VPS 上运行 <code>ipa-web --reset-password</code> 换一把。</p>
+      </section>
+      <p class="login-foot">应用先留在 VPS，保存时才回到这台电脑</p>
+    </main>`;
+  paintTheme();
   $("#lf").onsubmit = async e => {
     e.preventDefault();
     const b = $("#lf button"); b.disabled = true; $("#lmsg").textContent = "";
@@ -4319,27 +4577,94 @@ let lastCountry = "";
 const stopPoll = () => { pollSeq++; clearTimeout(pollTimer); pollTimer = null; clearInterval(statusTimer); statusTimer = null; };
 
 function showMain() {
+  document.body.classList.remove("login-mode");
   root.innerHTML = `
-    <header>
-      <h1>应用下载</h1>
-      <div class="tabs">
-        <button id="tabIos" type="button">iOS (IPA)</button>
-        <button id="tabAndroid" type="button">Android (APK)</button>
+  <div class="shell">
+    <aside class="side">
+      <div class="side-top">
+        <a class="brand" href="/" aria-label="应用下载 首页"><span class="logo" aria-hidden="true"></span><span class="brand-w"><b>应用下载</b><i>IPA · APK 直取</i></span></a>
+        <div class="side-actions"><button class="tool js-theme" type="button" aria-label="切换深浅色">${THEME_ICONS}</button></div>
       </div>
-      <span class="chip" id="acct">加载状态…</span>
-      <span class="spacer"></span>
-      <button class="link" id="logout">退出</button>
-    </header>
-    <div id="banner"></div>
-    <form class="search" id="sf">
-      <select id="srcSel" style="display:none"></select>
-      <input id="q" autocomplete="off" autofocus>
-      <button class="primary" type="submit">搜索</button>
-    </form>
-    <p class="hint" id="hint"></p>
-    <div class="results" id="results"></div>
-    <h2>下载任务</h2>
-    <div class="card" id="jobs"><div class="empty">还没有任务</div></div>`;
+      <div class="side-scroll">
+        <div class="side-h">工作台</div>
+        <nav class="nav" aria-label="工作台">
+          <a class="nav-i is-on" href="#sec-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>搜索应用</a>
+          <a class="nav-i" href="#sec-results"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>搜索结果<span class="n" id="navRes">0</span></a>
+          <a class="nav-i" href="#sec-jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>下载任务<span class="n" id="navJobs">0</span></a>
+        </nav>
+        <div class="side-h">说明</div>
+        <p class="side-note">iPhone 的 IPA 带苹果加密，只能装到登录同一个 Apple ID 的设备上；安卓安装包不锁账号，保存后直接安装。</p>
+      </div>
+      <div class="side-foot">
+        <div class="status-card">
+          <div class="status-top"><span class="led" aria-hidden="true"></span>服务运行中</div>
+          <div class="status-s" id="side-info">正在读取 VPS 状态…</div>
+          <div class="status-s" id="side-disk">每天自动检查更新</div>
+        </div>
+        <div class="side-row">
+          <span class="side-k">纯本地资源 · 离线可用</span>
+          <button class="tool js-theme" type="button" aria-label="切换深浅色">${THEME_ICONS}</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="head">
+        <div class="head-l">
+          <p class="eyebrow">VPS 应用中转站</p>
+          <h1>搜个名字，<span class="grad">IPA / APK</span> 直接到电脑。</h1>
+          <p class="lead">iOS 用 VPS 上的 Apple ID 从 App Store 取 IPA；Android 免登录，多源聚合 APK / XAPK / APKS。文件先留在 VPS，点「保存到电脑」才下载到你这台电脑。</p>
+        </div>
+        <div class="head-r">
+          <span class="chip" id="acct">加载状态…</span>
+          <button class="pill-btn" id="logout" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg>退出登录</button>
+        </div>
+      </header>
+      <div id="banner"></div>
+
+      <div class="ws">
+        <section class="panel composer" id="sec-search" aria-labelledby="search-t">
+          <div class="p-head">
+            <div><p class="kicker">01 · 搜索应用</p><h2 id="search-t">想装什么？先搜一下</h2></div>
+            <div class="tabs" role="group" aria-label="平台">
+              <button id="tabIos" type="button">iOS (IPA)</button>
+              <button id="tabAndroid" type="button">Android (APK)</button>
+            </div>
+          </div>
+          <form class="search" id="sf">
+            <select id="srcSel" style="display:none" aria-label="安卓下载源"></select>
+            <div class="search-line">
+              <div class="field">
+                <span class="field-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></span>
+                <input id="q" autocomplete="off" autofocus>
+              </div>
+              <button class="primary" type="submit">搜索</button>
+            </div>
+          </form>
+          <p class="hint" id="hint"></p>
+        </section>
+
+        <section class="panel results-panel" id="sec-results" aria-labelledby="results-t">
+          <div class="p-head">
+            <div><p class="kicker">02 · 搜索结果</p><h2 id="results-t">挑一个版本带走</h2></div>
+            <span class="chip" id="resCount">等着搜索</span>
+          </div>
+          <div class="results" id="results">${emptyState(IC.search, "搜点什么", "输入名字、包名或链接，结果会出现在这里。")}</div>
+        </section>
+
+        <section class="panel queue" id="sec-jobs" aria-labelledby="jobs-t">
+          <div class="p-head">
+            <div><p class="kicker">03 · 下载任务</p><h2 id="jobs-t">VPS 正在替你下</h2></div>
+            <span class="chip" id="jobCount">空闲</span>
+          </div>
+          <div id="jobs">${emptyState(IC.down, "还没有任务", "在搜索结果里点「下载」，任务会出现在这里：VPS 先下好，再点「保存到电脑」取回。")}</div>
+        </section>
+      </div>
+
+      <footer class="foot"><p id="foot">文件先留在 VPS，点「保存到电脑」时才下载到这台电脑，保留到期后自动清理 · ipa-web</p></footer>
+    </main>
+  </div>`;
+
   $("#logout").onclick = async () => { await api("/api/logout", {body: {}}).catch(() => {}); showLogin(); };
   $("#sf").onsubmit = e => { e.preventDefault(); doSearch(); };
   $("#tabIos").onclick = () => switchPlatform("ios");
@@ -4348,19 +4673,21 @@ function showMain() {
     apkSource = $("#srcSel").value;
     store.set("ipaweb.apk_source", apkSource);
   };
+  document.querySelectorAll(".nav-i").forEach(a => { a.onclick = () => setActiveNav(a.getAttribute("href")); });
   applyPlatformUI();
   loadStatus();
   pollJobs();
   // 在 VPS 上用 qiequ 切区后，这里过一会儿自己更新。
   clearInterval(statusTimer);
   statusTimer = setInterval(() => { if ($("#acct")) loadStatus(); }, 15000);
+  paintTheme();
 }
 
 function switchPlatform(mode) {
   if (platformMode === mode) return;
   platformMode = mode;
   store.set("ipaweb.platform", mode);
-  if ($("#results")) $("#results").innerHTML = "";
+  resetResults();
   applyPlatformUI();
   renderStatus();
   if ($("#q")) $("#q").focus();
@@ -4389,11 +4716,15 @@ function renderStatus() {
       `<option value="${esc(x.id)}"${x.id === apkSource ? " selected" : ""}>${esc(x.name)}</option>`
     ).join("");
   }
+  const disk = `保留 ${s.retention_minutes} 分钟 · 同时 ${s.max_concurrent} 个 · 剩余 ${mb(s.disk_free)}`;
   if (platformMode === "android") {
     el.className = "chip ok";
     el.textContent = `安卓免登录 · 多源聚合${s.has_apkeep ? " + apkeep" : ""}`;
+    el.title = el.textContent;
     $("#banner").innerHTML = "";
     $("#hint").textContent = `支持 APK / XAPK / APKS，免登录直接下载 · 支持关键词、包名、Google Play / APKPure / 华为 / 应用宝 / F-Droid 链接、GitHub 仓库或安装包直链 · 文件在 VPS 保留 ${s.retention_minutes} 分钟 · 同时下载 ${s.max_concurrent} 个 · VPS 剩余空间 ${mb(s.disk_free)}。`;
+    setTxt("#side-info", "Android · 免登录");
+    setTxt("#side-disk", disk);
     return;
   }
   const a = s.account || {};
@@ -4402,8 +4733,11 @@ function renderStatus() {
     $("#banner").innerHTML = "";
   } else {
     el.className = "chip err"; el.textContent = `${cc} 区 · 未登录`;
-    $("#banner").innerHTML = `<div class="banner err">${esc(a.error || "VPS 上还没登录 Apple ID")}（可切换到上方 Android 直接下载 APK）</div>`;
+    $("#banner").innerHTML = `<div class="banner err" role="alert">${esc(a.error || "VPS 上还没登录 Apple ID")}（可切换到上方 Android 直接下载 APK）</div>`;
   }
+  el.title = el.textContent;
+  setTxt("#side-info", `${cc} 区 · ${a.logged_in ? (a.email || a.name || "已登录") : "未登录 Apple ID"}`);
+  setTxt("#side-disk", disk);
   const n = (s.accounts || []).length;
   $("#hint").textContent = `App Store 地区：${cc}${n > 1 ? `（存了 ${n} 个账号：${s.accounts.map(x => x.country.toUpperCase()).join("、")}，在 VPS 终端运行 qiequ 切区）` : "（在 VPS 终端运行 qiequ 切区）"} · 下好的文件在 VPS 上保留 ${s.retention_minutes} 分钟 · 同时下载 ${s.max_concurrent} 个 · VPS 剩余空间 ${mb(s.disk_free)}。ipa 带苹果加密，只能装到登录同一个 Apple ID 的设备上。`;
 }
@@ -4417,22 +4751,30 @@ async function loadStatus() {
     renderStatus();
     // 切区以后，旧地区的 iOS 搜索结果可能下不了，清掉。
     if (platformMode === "ios" && lastCountry && lastCountry !== cc && $("#results")) {
-      $("#results").innerHTML = `<div class="card empty">已切到 ${esc(cc)} 区，重新搜索一下</div>`;
+      $("#results").innerHTML = emptyState(IC.search, `已切到 ${cc} 区`, "重新搜索一下，旧地区的搜索结果可能下不了。");
+      setTxt("#resCount", "等着搜索"); setTxt("#navRes", "0");
     }
     lastCountry = cc;
-  } catch (e) {}
+  } catch (e) {
+    const si = $("#side-info");
+    if (si && si.textContent === "正在读取 VPS 状态…") si.textContent = "状态读取失败，稍后自动重试";
+  }
 }
 
 async function doSearch() {
   const q = $("#q").value.trim();
   if (!q) return;
   const box = $("#results");
+  setActiveNav("#sec-results");
   if (platformMode === "android") {
-    box.innerHTML = `<div class="card empty">正在从多个安卓源搜索…</div>`;
+    box.innerHTML = emptyState(IC.search, "正在从多个安卓源搜索…", "稍等，正在问 APKPure、Aptoide、F-Droid 等来源。");
+    setTxt("#resCount", "搜索中…"); setTxt("#navRes", "…");
     try {
       const {results} = await api(`/api/android/search?q=${encodeURIComponent(q)}&source=${encodeURIComponent(apkSource)}`);
+      setTxt("#resCount", results.length ? results.length + " 个结果" : "0 个结果");
+      setTxt("#navRes", String(results.length || 0));
       if (!results.length) {
-        box.innerHTML = `<div class="card empty">没搜到。可以换个关键词、切换上面的下载源，或直接输入包名（如 org.telegram.messenger）、GitHub 仓库（owner/repo）或 .apk 直链。</div>`;
+        box.innerHTML = emptyState(IC.search, "没搜到", "可以换个关键词、切换上面的下载源，或直接输入包名（如 org.telegram.messenger）、GitHub 仓库（owner/repo）或 .apk 直链。");
         return;
       }
       androidResultsMap = {};
@@ -4441,49 +4783,58 @@ async function doSearch() {
         const pt = (a.pkg_type || "APK").toUpperCase();
         const bcls = pt === "APK" ? "apk" : "xapk";
         const metaLine = [a.version ? "v" + a.version : "", mb(a.size), a.source_name || a.source].filter(Boolean).join(" · ");
+        const who = [a.seller, a.package].filter(Boolean).join(" · ");
         return `
-          <div class="card app">
-            <img src="${esc(a.icon || FALLBACK_ICON)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_ICON}'">
+          <article class="app">
+            <div class="app-ic"><img src="${esc(a.icon || FALLBACK_ICON)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_ICON}'"></div>
             <div class="meta">
-              <div class="name" title="${esc(a.name)}">${esc(a.name)}<span class="badge ${bcls}">${esc(pt)}</span></div>
-              <div class="sub">${esc(a.seller)} · ${esc(a.package)}</div>
-              <div class="sub">${esc(metaLine)}</div>
+              <div class="name-row"><div class="name" title="${esc(a.name)}">${esc(a.name)}</div><span class="badge ${bcls}">${esc(pt)}</span></div>
+              <div class="sub">${esc(who)}</div>
+              <div class="sub sub-2">${esc(metaLine)}</div>
             </div>
             <div class="acts">
-              ${a.source !== "direct" ? `<button class="small" data-aver="${esc(a.token)}">历史版本</button>` : ""}
-              <button class="small primary" data-adl="${esc(a.token)}">下载 ${esc(pt)}</button>
+              ${a.source !== "direct" ? `<button class="small" type="button" data-aver="${esc(a.token)}">历史版本</button>` : ""}
+              <button class="small primary" type="button" data-adl="${esc(a.token)}">下载 ${esc(pt)}</button>
             </div>
-          </div>`;
+          </article>`;
       }).join("");
       box.querySelectorAll("[data-adl]").forEach(b => b.onclick = () => startAndroidDownload(androidResultsMap[b.dataset.adl], b));
       box.querySelectorAll("[data-aver]").forEach(b => b.onclick = () => showAndroidVersions(androidResultsMap[b.dataset.aver]));
     } catch (e) {
-      box.innerHTML = `<div class="card empty">${esc(e.message)}</div>`;
+      setTxt("#resCount", "出错了");
+      box.innerHTML = emptyState(IC.search, "搜索出错了", e.message);
     }
     return;
   }
 
-  box.innerHTML = `<div class="card empty">搜索中…</div>`;
+  box.innerHTML = emptyState(IC.search, "搜索中…", "正在向 App Store 查询，通常几秒钟。");
+  setTxt("#resCount", "搜索中…"); setTxt("#navRes", "…");
   try {
     const {results} = await api("/api/search?q=" + encodeURIComponent(q));
-    if (!results.length) { box.innerHTML = `<div class="card empty">没搜到。换个关键词，或者直接粘贴 App Store 链接试试。</div>`; return; }
+    setTxt("#resCount", results.length ? results.length + " 个结果" : "0 个结果");
+    setTxt("#navRes", String(results.length || 0));
+    if (!results.length) {
+      box.innerHTML = emptyState(IC.search, "没搜到", "换个关键词，或者直接粘贴 App Store 链接试试。");
+      return;
+    }
     box.innerHTML = results.map(a => `
-      <div class="card app">
-        <img src="${esc(a.icon || FALLBACK_ICON)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_ICON}'">
+      <article class="app">
+        <div class="app-ic"><img src="${esc(a.icon || FALLBACK_ICON)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_ICON}'"></div>
         <div class="meta">
-          <div class="name" title="${esc(a.name)}">${esc(a.name)}<span class="badge ios">IPA</span></div>
+          <div class="name-row"><div class="name" title="${esc(a.name)}">${esc(a.name)}</div><span class="badge ios">IPA</span></div>
           <div class="sub">${esc(a.seller)} · ${esc(a.bundle)}</div>
-          <div class="sub">v${esc(a.version)} · ${mb(a.size)} · ${esc(a.price)}${a.minos ? " · iOS " + esc(a.minos) + "+" : ""}</div>
+          <div class="sub sub-2">v${esc(a.version)} · ${mb(a.size)} · ${esc(a.price)}${a.minos ? " · iOS " + esc(a.minos) + "+" : ""}</div>
         </div>
         <div class="acts">
-          <button class="small" data-ver="${a.id}" data-name="${esc(a.name)}">历史版本</button>
-          <button class="small primary" data-dl="${a.id}">${a.free ? "下载 IPA" : "下载（需已购买）"}</button>
+          <button class="small" type="button" data-ver="${a.id}" data-name="${esc(a.name)}">历史版本</button>
+          <button class="small primary" type="button" data-dl="${a.id}">${a.free ? "下载 IPA" : "下载（需已购买）"}</button>
         </div>
-      </div>`).join("");
+      </article>`).join("");
     box.querySelectorAll("[data-dl]").forEach(b => b.onclick = () => startDownload(b.dataset.dl, "", b));
     box.querySelectorAll("[data-ver]").forEach(b => b.onclick = () => showVersions(b.dataset.ver, b.dataset.name));
   } catch (e) {
-    box.innerHTML = `<div class="card empty">${esc(e.message)}</div>`;
+    setTxt("#resCount", "出错了");
+    box.innerHTML = emptyState(IC.search, "搜索出错了", e.message);
   }
 }
 
@@ -4493,6 +4844,7 @@ async function startDownload(id, extVer, btn) {
     const r = await api("/api/download", {body: {id, ext_ver: extVer}});
     mine[r.job] = "pending"; store.set("ipaweb.mine", mine);
     if (btn) btn.textContent = r.existing ? "已在任务里" : "已加入";
+    setActiveNav("#sec-jobs");
     pollJobs();
     $("#jobs").scrollIntoView({behavior: "smooth", block: "nearest"});
   } catch (e) {
@@ -4517,6 +4869,7 @@ async function startAndroidDownload(item, btn) {
     }});
     mine[r.job] = "pending"; store.set("ipaweb.mine", mine);
     if (btn) btn.textContent = r.existing ? "已在任务里" : "已加入";
+    setActiveNav("#sec-jobs");
     pollJobs();
     $("#jobs").scrollIntoView({behavior: "smooth", block: "nearest"});
   } catch (e) {
@@ -4544,7 +4897,9 @@ async function pollJobs() {
     if (typeof res.share === "boolean") hasShare = res.share;
     const box = $("#jobs");
     if (!box) return;
-    if (!jobs.length) box.innerHTML = `<div class="empty">还没有任务</div>`;
+    setTxt("#jobCount", jobs.length ? jobs.length + " 个任务" : "空闲");
+    setTxt("#navJobs", String(jobs.length));
+    if (!jobs.length) box.innerHTML = emptyState(IC.down, "还没有任务", "在搜索结果里点「下载」，任务会出现在这里：VPS 先下好，再点「保存到电脑」取回。");
     else box.innerHTML = jobs.map(jobRow).join("");
     box.querySelectorAll("[data-share]").forEach(b => b.onclick = () => openShareDialog(b.dataset.share, b.dataset.name));
     box.querySelectorAll("[data-save]").forEach(b => b.onclick = () => saveFile(b.dataset.save));
@@ -4575,13 +4930,13 @@ function jobRow(j) {
   const pt = (j.pkg_type || (isAnd ? "APK" : "IPA")).toUpperCase();
   const bcls = isAnd ? (pt === "APK" ? "apk" : "xapk") : "ios";
   const tag = `<span class="badge ${bcls}">${esc(pt)}</span>`;
-  const subTag = isAnd
-    ? (j.source_name ? ` <span class="sub">· ${esc(j.source_name)}</span>` : "")
-    : (j.country ? ` <span class="sub">· ${esc(j.country.toUpperCase())} 区 ${esc(j.account || "")}</span>` : "");
-  const name = esc(j.name) + tag + (j.version ? ` <span class="sub">v${esc(j.version)}</span>` : "") + subTag;
+  const verTag = j.version ? `<span class="ver-tag">v${esc(j.version)}</span>` : "";
+  const sub = isAnd
+    ? (j.source_name || "")
+    : [j.country ? j.country.toUpperCase() + " 区" : "", j.account || ""].filter(Boolean).join(" · ");
   if (j.status === "queued") {
     line = `<span class="st-queued">排队中（第 ${j.queue_pos} 个）</span>`;
-    acts = `<button class="small" data-del="${j.id}">取消</button>`;
+    acts = `<button class="small" type="button" data-del="${j.id}">取消</button>`;
   } else if (j.status === "running") {
     const pct = j.size ? Math.min(99, Math.floor(j.bytes * 100 / j.size)) : 0;
     const fromTxt = isAnd ? (j.source_name || "安卓源") : "App Store";
@@ -4594,56 +4949,63 @@ function jobRow(j) {
       const pTitle = j.push_title ? `「${esc(j.push_title)}」` : "";
       line = `正在上传到文件分享${pTitle}… ${pp}% · ${mb(j.bytes)}`;
       bar = `<div class="bar"><i style="width:${Math.max(4, pp)}%"></i></div>`;
-      acts = `<button class="small" disabled>上传中…</button><button class="small primary" data-save="${j.id}">保存到电脑</button>`;
+      acts = `<button class="small" type="button" disabled>上传中…</button><button class="small primary" type="button" data-save="${j.id}">保存到电脑</button>`;
     } else {
       line = `<span class="st-done">下好了</span> · ${mb(j.bytes)} · ${left} 分钟后从 VPS 删除`;
       if (j.push_status === "done") {
         const pTitle = j.push_title ? `「${esc(j.push_title)}」` : "";
         line += ` · <span class="st-done">已上传到文件分享${pTitle}</span>`;
       } else if (j.push_status === "error" && j.push_error) {
-        bar = `<div class="sub st-error">上传到文件分享失败：${esc(j.push_error)}</div>`;
+        bar = `<div class="job-err">上传到文件分享失败：${esc(j.push_error)}</div>`;
       }
       const shareBtn = hasShare
-        ? `<button class="small" data-share="${j.id}" data-name="${esc(j.filename || j.name)}">文件分享</button>`
+        ? `<button class="small" type="button" data-share="${j.id}" data-name="${esc(j.filename || j.name)}">文件分享</button>`
         : "";
-      acts = `${shareBtn}<button class="small primary" data-save="${j.id}">保存到电脑</button><button class="small" data-del="${j.id}">删除</button>`;
+      acts = `${shareBtn}<button class="small primary" type="button" data-save="${j.id}">保存到电脑</button><button class="small" type="button" data-del="${j.id}">删除</button>`;
     }
   } else {
     line = `<span class="st-error">${esc(j.error || "失败")}</span>`;
-    acts = `<button class="small" data-del="${j.id}">移除</button>`;
+    acts = `<button class="small" type="button" data-del="${j.id}">移除</button>`;
   }
-  return `<div class="job">
-    <img src="${esc(j.icon || FALLBACK_ICON)}" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_ICON}'">
-    <div class="meta"><div class="name">${name}</div><div class="sub">${line}</div>${bar}</div>
-    <div class="acts">${acts}</div>
-  </div>`;
+  return `<article class="job">
+    <div class="job-top">
+      <div class="job-ic"><img src="${esc(j.icon || FALLBACK_ICON)}" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_ICON}'"></div>
+      <div class="meta">
+        <div class="name-row"><div class="name" title="${esc(j.name)}">${esc(j.name)}</div>${verTag}${tag}</div>
+        ${sub ? `<div class="sub">${esc(sub)}</div>` : ""}
+        <div class="job-line">${line}</div>
+        ${bar}
+      </div>
+    </div>
+    ${acts ? `<div class="acts">${acts}</div>` : ""}
+  </article>`;
 }
 
 // ---------------- 上传到文件分享 ----------------
 async function openShareDialog(jid, fname) {
   $("#shareTitle").textContent = "上传到文件分享" + (fname ? " · " + fname : "");
   const body = $("#shareBody");
-  body.innerHTML = `<div class="empty">正在读取文件分享列表…</div>`;
+  body.innerHTML = emptyState(IC.down, "正在读取文件分享列表…", "稍等，马上就好。");
   shareDlg.showModal();
   try {
     const {shares} = await api("/api/shares");
     if (!shares || !shares.length) {
-      body.innerHTML = `<div class="empty">文件分享里还没有发送分享。请先去文件分享（minishare）新建一个，再回来点。</div>`;
+      body.innerHTML = emptyState(IC.box, "还没有可选的分享", "请先去文件分享（minishare）新建一个发送分享，再回来点。");
       return;
     }
     const sMap = {};
     shares.forEach(s => { sMap[s.id] = s; });
-    body.innerHTML = `<p class="hint" style="margin:8px 0">选择一个分享，文件会直接从 VPS 上传过去，不用先下到电脑再传。</p>` +
+    body.innerHTML = `<p class="dlg-note">选择一个分享，文件会直接从 VPS 上传过去，不用先下到电脑再传。</p>` +
       shares.map(s => {
         const title = s.title || ("分享 " + s.id);
         const sub = [s.files + " 个文件", s.size, s.owner].filter(Boolean).join(" · ");
         return `
           <div class="ver">
             <div class="v">
-              <div><strong>${esc(title)}</strong></div>
-              <div class="sub" style="font-size:12px;color:var(--muted)">${esc(sub)}</div>
+              <div class="ver-t">${esc(title)}</div>
+              <div class="sub">${esc(sub)}</div>
             </div>
-            <button class="small primary" data-pick-share="${esc(s.id)}">上传到这里</button>
+            <button class="small primary" type="button" data-pick-share="${esc(s.id)}">上传到这里</button>
           </div>`;
       }).join("");
     body.querySelectorAll("[data-pick-share]").forEach(b => b.onclick = async () => {
@@ -4661,7 +5023,7 @@ async function openShareDialog(jid, fname) {
       }
     });
   } catch (e) {
-    body.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+    body.innerHTML = emptyState(IC.box, "读取分享列表出错了", e.message);
   }
 }
 
@@ -4669,17 +5031,17 @@ async function openShareDialog(jid, fname) {
 async function showVersions(id, name) {
   $("#verTitle").textContent = name + " · 历史版本";
   const body = $("#verBody");
-  body.innerHTML = `<div class="empty">向 App Store 查询中，可能要十几秒…</div>`;
+  body.innerHTML = emptyState(IC.box, "正在向 App Store 查询…", "可能要十几秒，请稍等。");
   verDlg.showModal();
   try {
     const {versions, latest} = await api("/api/versions?id=" + encodeURIComponent(id), {timeout: 190000});
-    if (!versions.length) { body.innerHTML = `<div class="empty">没查到历史版本</div>`; return; }
-    body.innerHTML = `<p class="hint" style="margin:8px 0">苹果只给版本编号，点「查版本号」看它是几点几版。</p>` +
+    if (!versions.length) { body.innerHTML = emptyState(IC.box, "没查到历史版本", "换个应用试试，或者直接下载当前版本。"); return; }
+    body.innerHTML = `<p class="dlg-note">苹果只给版本编号，点「查版本号」看它是几点几版。</p>` +
       versions.map(v => `
         <div class="ver">
-          <div class="v"><code>${esc(v)}</code>${String(v) === String(latest) ? " · 最新" : ""} <span data-meta-out="${esc(v)}"></span></div>
-          <button class="small" data-meta="${esc(v)}">查版本号</button>
-          <button class="small primary" data-vdl="${esc(v)}">下载</button>
+          <div class="v"><code>${esc(v)}</code>${String(v) === String(latest) ? ` <span class="cur-tag">最新</span>` : ""} <span class="ver-meta" data-meta-out="${esc(v)}"></span></div>
+          <button class="small" type="button" data-meta="${esc(v)}">查版本号</button>
+          <button class="small primary" type="button" data-vdl="${esc(v)}">下载</button>
         </div>`).join("");
     body.querySelectorAll("[data-meta]").forEach(b => b.onclick = async () => {
       b.disabled = true;
@@ -4692,7 +5054,7 @@ async function showVersions(id, name) {
     });
     body.querySelectorAll("[data-vdl]").forEach(b => b.onclick = () => { startDownload(id, b.dataset.vdl, b); });
   } catch (e) {
-    body.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+    body.innerHTML = emptyState(IC.box, "历史版本没拿到", e.message);
   }
 }
 
@@ -4701,13 +5063,13 @@ async function showAndroidVersions(app) {
   if (!app) return;
   $("#verTitle").textContent = app.name + " · 安卓历史版本";
   const body = $("#verBody");
-  body.innerHTML = `<div class="empty">正在查询历史版本…</div>`;
+  body.innerHTML = emptyState(IC.box, "正在查询历史版本…", "正在向当前下载源要版本列表。");
   verDlg.showModal();
   try {
     const q = `pkg=${encodeURIComponent(app.package)}&source=${encodeURIComponent(app.source)}&token=${encodeURIComponent(app.token)}`;
     const {versions} = await api("/api/android/versions?" + q);
     if (!versions.length) {
-      body.innerHTML = `<div class="empty">该应用暂未查到历史版本（可直接下载最新版）。</div>`;
+      body.innerHTML = emptyState(IC.box, "暂未查到历史版本", "该应用可直接下载最新版。");
       return;
     }
     const vMap = {};
@@ -4717,10 +5079,10 @@ async function showAndroidVersions(app) {
       return `
         <div class="ver">
           <div class="v">
-            <div><strong>v${esc(v.version)}</strong></div>
-            <div class="sub" style="font-size:12px;color:var(--muted)">${esc(sub)}</div>
+            <div class="ver-t">v${esc(v.version)}</div>
+            <div class="sub">${esc(sub)}</div>
           </div>
-          <button class="small primary" data-avdl="${esc(v.token)}">下载</button>
+          <button class="small primary" type="button" data-avdl="${esc(v.token)}">下载</button>
         </div>`;
     }).join("");
     body.querySelectorAll("[data-avdl]").forEach(b => b.onclick = () => {
@@ -4737,11 +5099,15 @@ async function showAndroidVersions(app) {
       }, b);
     });
   } catch (e) {
-    body.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+    body.innerHTML = emptyState(IC.box, "历史版本没拿到", e.message);
   }
 }
 
 // ---------------- 启动 ----------------
+[verDlg, shareDlg].forEach(d => {
+  if (!d) return;
+  d.addEventListener("click", e => { if (e.target === d) d.close(); });
+});
 api("/api/me").then(r => r.authed ? showMain() : showLogin()).catch(showLogin);
 </script>
 </body>
