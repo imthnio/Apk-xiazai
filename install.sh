@@ -45,7 +45,7 @@
 #   HTTPS          加密的网址（https://），需要一个解析到 VPS 的域名
 #======================================================================
 
-VERSION=1.4.4
+VERSION=1.4.5
 # ipaweb-onekey-begin
 
 REPO=imthnio/vps-ipatool
@@ -1037,9 +1037,16 @@ download_ipatool_bin() {
   dl_bin=$(find "$BASE/tmp/x" -type f -name 'ipatool*' | head -n 1)
   [ -n "$dl_bin" ] || { rm -rf "$BASE/tmp/x" "$dl_tgz" "$dl_tgz.sha256"; return 1; }
   chmod 755 "$dl_bin"
+  # 先在临时目录确认新程序能在这台机器上跑起来，再替换现有文件，避免把能用的旧版弄坏。
+  if ! "$dl_bin" --version >/dev/null 2>&1; then
+    rm -rf "$BASE/tmp/x" "$dl_tgz" "$dl_tgz.sha256"
+    say_err "ipatool $dl_ver 下载好了但跑不起来（系统兼容问题）"
+    return 1
+  fi
   mv -f "$dl_bin" "$dl_dest"
+  rc_dl_bin=$?
   rm -rf "$BASE/tmp/x" "$dl_tgz" "$dl_tgz.sha256"
-  "$dl_dest" --version >/dev/null 2>&1
+  return $rc_dl_bin
 }
 
 install_ipatool_dl() {
@@ -1053,7 +1060,8 @@ install_ipatool_dl() {
   if download_ipatool_bin "$IPATOOL_LOWMEM_VER" "$BASE/bin/ipatool-dl"; then
     say_ok "低内存下载引擎 ipatool-dl $(ipatool_dl_version) 装好了"
   else
-    rm -f "$BASE/bin/ipatool-dl"
+    # 旧版文件如果还能正常运行就保留；只有坏文件才删掉。
+    if [ -z "$(ipatool_dl_version)" ]; then rm -f "$BASE/bin/ipatool-dl"; fi
     say_warn "低内存下载引擎安装失败，将回退使用新版 ipatool（可稍后运行 ipa-web --upgrade 重试）"
   fi
 }
@@ -1167,7 +1175,6 @@ rand_text() {
 write_app_files() {
   mkdir -p "$BASE/app"
   cat > "$BASE/app/server.py" <<'IPAWEB_SERVER_PY_EOF'
-#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #======================================================================
 # IPA / APK 网页下载器的后台程序：
@@ -1181,7 +1188,6 @@ write_app_files() {
 #======================================================================
 
 import concurrent.futures
-import gzip
 import hashlib
 import hmac
 import http.client
@@ -1204,10 +1210,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import zlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from socketserver import ThreadingMixIn
 
-VERSION = "1.4.4"
+VERSION = "1.4.5"
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(HERE)  # /opt/ipa-web
 TMP_ROOT = os.path.join(BASE_DIR, "tmp")
@@ -1481,13 +1488,18 @@ def download_file(url, dest, timeout=120):
 def _safe_extract_tar(tgz_path, dest_dir):
     dest_real = os.path.realpath(dest_dir)
     with tarfile.open(tgz_path, "r:gz") as t:
-        for member in t.getmembers():
-            if member.issym() or member.islnk():
-                raise RuntimeError("压缩包包含不允许的链接文件: %s" % member.name)
+        members = t.getmembers()
+        for member in members:
+            if member.issym() or member.islnk() or member.isdev() or member.isfifo():
+                raise RuntimeError("压缩包包含不允许的特殊文件: %s" % member.name)
             target = os.path.realpath(os.path.join(dest_real, member.name))
             if target != dest_real and not target.startswith(dest_real + os.sep):
                 raise RuntimeError("压缩包包含非法路径: %s" % member.name)
-        t.extractall(dest_dir)
+        try:
+            # Python 3.12+ 支持 data 过滤器：再清掉 setuid/设备文件等高危权限位。
+            t.extractall(dest_dir, members=members, filter="data")
+        except TypeError:
+            t.extractall(dest_dir, members=members)
 
 
 def install_ipatool_version(ver):
@@ -1552,12 +1564,19 @@ def install_ipatool_version(ver):
             return False
         bin_path = CFG["ipatool_bin"]
         bak_path = bin_path + ".bak"
-        if os.path.exists(bin_path):
+        had_bin = os.path.exists(bin_path)
+        if had_bin:
             shutil.copy2(bin_path, bak_path)
         os.replace(cand, bin_path)
         if local_ipatool_version() != ver:
-            if os.path.exists(bak_path):
+            if had_bin and os.path.exists(bak_path):
                 os.replace(bak_path, bin_path)
+            else:
+                # 之前没有旧文件（或没有备份）时，别把跑不起来的新文件留在原地。
+                try:
+                    os.remove(bin_path)
+                except OSError:
+                    pass
             log("ipatool 自动更新：换上去的版本不对，已恢复旧版")
             return False
         if os.path.exists(bak_path):
@@ -1751,8 +1770,18 @@ def _http_read(url, headers=None, data=None, timeout=10, max_bytes=8 * 1024 * 10
         if len(raw) > max_bytes:
             raise RuntimeError("响应体过大（超过 %d MB）" % (max_bytes // (1024 * 1024)))
         if raw[:2] == b"\x1f\x8b":
+            # 限制解压后的体积，防止上游返回压缩炸弹把内存吃光。
             try:
-                raw = gzip.decompress(raw)
+                d = zlib.decompressobj(16 + zlib.MAX_WBITS)
+                out = d.decompress(raw, max_bytes + 1)
+                if len(out) > max_bytes:
+                    raise RuntimeError("响应体过大（解压后超过 %d MB）" % (max_bytes // (1024 * 1024)))
+                out += d.flush()
+                if len(out) > max_bytes:
+                    raise RuntimeError("响应体过大（解压后超过 %d MB）" % (max_bytes // (1024 * 1024)))
+                raw = out
+            except RuntimeError:
+                raise
             except Exception:
                 pass
         return r.status, r.headers, raw
@@ -2896,47 +2925,101 @@ def _check_public_url(url):
             raise RuntimeError("不允许下载内网或保留地址（%s）" % ip_str)
 
 
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """跟随重定向前先校验新地址：每一跳都必须是公网 HTTP/HTTPS，防止被跳转到内网。"""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        newurl = urllib.parse.urljoin(req.full_url, newurl)
+        _check_public_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _download_apk_curl(url, dest_dir, base_name, version, headers=None, expected_ext=".apk"):
-    """当 Python urllib 被 Cloudflare 返回 text/html 或 403 时，尝试用系统 curl 下载。"""
+    """当 Python urllib 被 Cloudflare 返回 text/html 或 403 时，尝试用系统 curl 下载。
+    不使用 curl -L，改为手动逐跳跟随重定向并校验每一跳地址，避免被重定向到内网。"""
     _check_public_url(url)
     curl_bin = shutil.which("curl")
     if not curl_bin:
         raise RuntimeError("系统未安装 curl")
-    ext = _guess_pkg_ext(url, None, expected_ext)
-    fname = safe_filename(base_name, version, ext=ext)
-    part = os.path.join(dest_dir, fname + ".curl.part")
-    final = os.path.join(dest_dir, fname)
-    cmd = [
-        curl_bin, "-fsSL",
-        "--proto", "=http,https", "--proto-redir", "=http,https",
-        "--connect-timeout", "15", "--max-time", "7200", "-o", part,
-    ]
+    token = secrets.token_hex(6)
+    part = os.path.join(dest_dir, ".curl-%s.part" % token)
+    hdr_path = os.path.join(dest_dir, ".curl-%s.hdr" % token)
     hdrs = {"User-Agent": APK_UA_BROWSER}
     if headers:
         hdrs.update(headers)
-    for k, v in hdrs.items():
-        cmd += ["-H", "%s: %s" % (k, v)]
-    cmd += ["--", url]
+    current = url
     try:
-        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=7200)
-        if p.returncode != 0 or not os.path.isfile(part):
-            raise RuntimeError("curl 失败（rc=%d）" % p.returncode)
-        size = os.path.getsize(part)
-        if size < 4096:
-            raise RuntimeError("curl 下载文件过小（%d 字节）" % size)
-        with open(part, "rb") as f:
-            magic = f.read(4)
-        if not magic.startswith(b"PK"):
-            raise RuntimeError("curl 返回的也不是有效安装包（可能被源站拦截）")
-        os.replace(part, final)
-        return final, fname, size
-    except Exception:
-        if os.path.exists(part):
-            try:
-                os.remove(part)
-            except OSError:
-                pass
-        raise
+        for _ in range(6):
+            _check_public_url(current)
+            for pth in (part, hdr_path):
+                if os.path.exists(pth):
+                    os.remove(pth)
+            cmd = [
+                curl_bin, "-sS",
+                "--proto", "=http,https",
+                "--connect-timeout", "15", "--max-time", "7200",
+                "-D", hdr_path, "-o", part,
+            ]
+            for k, v in hdrs.items():
+                cmd += ["-H", "%s: %s" % (k, v)]
+            cmd += ["--", current]
+            p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=7200)
+            code, location, disposition = _curl_reply_info(hdr_path)
+            if code in (301, 302, 303, 307, 308) and location:
+                current = urllib.parse.urljoin(current, location)
+                _check_public_url(current)
+                continue
+            if p.returncode != 0:
+                msg = (p.stdout or b"").decode("utf-8", "replace").strip()
+                raise RuntimeError("curl 失败（rc=%d）%s" % (p.returncode, ("：" + msg[-200:]) if msg else ""))
+            if code and not 200 <= code < 300:
+                raise RuntimeError("curl 下载失败（HTTP %d）" % code)
+            if not os.path.isfile(part):
+                raise RuntimeError("curl 没有生成文件")
+            size = os.path.getsize(part)
+            if size < 4096:
+                raise RuntimeError("curl 下载文件过小（%d 字节）" % size)
+            with open(part, "rb") as f:
+                magic = f.read(4)
+            if not magic.startswith(b"PK"):
+                raise RuntimeError("curl 返回的也不是有效安装包（可能被源站拦截）")
+            ext = _guess_pkg_ext(current, {"Content-Disposition": disposition}, expected_ext)
+            fname = safe_filename(base_name, version, ext=ext)
+            final = os.path.join(dest_dir, fname)
+            os.replace(part, final)
+            return final, fname, size
+        raise RuntimeError("重定向次数过多")
+    finally:
+        for pth in (part, hdr_path):
+            if os.path.exists(pth):
+                try:
+                    os.remove(pth)
+                except OSError:
+                    pass
+
+
+def _curl_reply_info(hdr_path):
+    """从 curl -D 导出的响应头里取最后一组状态码、Location 和 Content-Disposition。"""
+    code, location, disposition = 0, "", ""
+    try:
+        with open(hdr_path, "r", encoding="iso-8859-1", errors="replace") as f:
+            for line in f:
+                m = re.match(r"HTTP/\S+\s+(\d{3})", line)
+                if m:
+                    code = int(m.group(1))
+                    location = disposition = ""
+                    continue
+                k, sep, v = line.partition(":")
+                if not sep:
+                    continue
+                k = k.strip().lower()
+                if k == "location":
+                    location = v.strip()
+                elif k == "content-disposition":
+                    disposition = v.strip()
+    except OSError:
+        pass
+    return code, location, disposition
 
 
 def _download_apk_stream(url, dest_dir, base_name, version, headers=None, expected_ext=".apk", timeout=7200):
@@ -2947,8 +3030,9 @@ def _download_apk_stream(url, dest_dir, base_name, version, headers=None, expect
     req = urllib.request.Request(url, headers=hdrs)
     part = None
     started = time.monotonic()
+    opener = urllib.request.build_opener(_SafeRedirectHandler())
     try:
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with opener.open(req, timeout=15) as r:
             final_url = r.geturl() or url
             if final_url != url:
                 _check_public_url(final_url)
@@ -3201,7 +3285,21 @@ def safe_filename(name, version, ext=".ipa"):
         ext = "." + ext
     if base.lower().endswith(ext.lower()):
         base = base[:-len(ext)]
-    return "%s_%s%s" % (base[:80], ver, ext) if ver else "%s%s" % (base[:80], ext)
+    base = base[:80]
+    # 常见 Linux 文件系统单个文件名上限是 255 字节；中文一个字占 3 字节，
+    # 只按字符数截断仍可能超限（80 个中文 + 版本号就超过 255），这里按 UTF-8 字节数收一下。
+    ver_part = ("_" + ver) if ver else ""
+    budget = 255 - len(ext.encode("utf-8")) - len(ver_part.encode("utf-8"))
+    if len(base.encode("utf-8")) > budget:
+        cut, used = [], 0
+        for ch in base:
+            n = len(ch.encode("utf-8"))
+            if used + n > budget:
+                break
+            cut.append(ch)
+            used += n
+        base = "".join(cut).rstrip(" .") or "app"
+    return "%s%s%s" % (base, ver_part, ext)
 
 
 def job_public(j):
@@ -3227,7 +3325,7 @@ def job_public(j):
     return d
 
 
-def run_job(job):
+def _run_job(job):
     with SLOTS:
         with JOBS_LOCK:
             if job["status"] == "cancelled":
@@ -3300,6 +3398,20 @@ def run_job(job):
                 job["error"] = err_msg
             log("下载失败", job["app_id"], job["name"], "rc=%s" % rc, (out or "").strip()[-500:])
             shutil.rmtree(job["dir"], ignore_errors=True)
+
+
+def run_job(job):
+    """任务线程总兜底：不管哪一步抛出意外异常，都把任务标成失败，避免永远卡在 running。"""
+    try:
+        _run_job(job)
+    except Exception as e:
+        log("下载任务异常退出", job.get("id"), job.get("app_id"), e)
+        with JOBS_LOCK:
+            if job.get("status") in ("queued", "running"):
+                job["finished"] = time.time()
+                job["status"] = "error"
+                job["error"] = "服务器内部错误：%s" % e
+        shutil.rmtree(job.get("dir", ""), ignore_errors=True)
 
 
 def new_job(app_id, ext_ver=""):
@@ -4602,7 +4714,7 @@ function showMain() {
           <div class="status-s" id="side-disk">每天自动检查更新</div>
         </div>
         <div class="side-row">
-          <span class="side-k">纯本地资源 · 离线可用</span>
+          <span class="side-k">文件中转 · 到期自动清理</span>
           <button class="tool js-theme" type="button" aria-label="切换深浅色">${THEME_ICONS}</button>
         </div>
       </div>
@@ -4636,7 +4748,7 @@ function showMain() {
             <div class="search-line">
               <div class="field">
                 <span class="field-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></span>
-                <input id="q" autocomplete="off" autofocus>
+                <input id="q" autocomplete="off" autofocus aria-label="搜索应用">
               </div>
               <button class="primary" type="submit">搜索</button>
             </div>
@@ -5226,7 +5338,10 @@ svc_remove() {
       ;;
   esac
   if have crontab; then
-    crontab -l 2>/dev/null | grep -vF "$2" | crontab - 2>/dev/null || true
+    cur_cron=$(crontab -l 2>/dev/null) || cur_cron=
+    if [ -n "$cur_cron" ]; then
+      printf '%s\n' "$cur_cron" | grep -vF "$2" | crontab - 2>/dev/null || true
+    fi
   fi
 }
 
@@ -5684,7 +5799,8 @@ acct_add() {
   email=$ANSWER
   [ -n "$email" ] || { say_warn "没填，取消"; return 1; }
   old=$(acct_py find "$email" 2>/dev/null)
-  if [ -n "$old" ] && [ "$(acct_py get "$old" email)" = "$email" ]; then
+  em_low=$(printf '%s' "$email" | tr 'A-Z' 'a-z')
+  if [ -n "$old" ] && [ "$(acct_py get "$old" email | tr 'A-Z' 'a-z')" = "$em_low" ]; then
     say_info "这个账号已经存过了，改成重新登录它。"
     acct_relogin "$old"
     return
@@ -6100,6 +6216,12 @@ fresh_install() {
     svc_install "$SVC_CADDY" "$BASE/run-caddy.sh"
     open_firewall 80 443
   else
+    # 重装时不再用 HTTPS：把上次装的 Caddy 服务和旧配置清理掉，免得它继续占用 80/443 指向旧端口。
+    if [ -f "$BASE/run-caddy.sh" ] || [ -f "$BASE/Caddyfile" ]; then
+      svc_remove "$SVC_CADDY" "$BASE/run-caddy.sh"
+      rm -f "$BASE/run-caddy.sh" "$BASE/Caddyfile"
+      close_firewall 80 443
+    fi
     open_firewall "$Q_PORT"
   fi
   if restart_all; then
@@ -6302,6 +6424,17 @@ do_upgrade() {
   fi
   [ -n "$ok" ] || { rm -f "$new"; die "下载新版脚本失败，检查网络"; }
   nv=$(sed -n 's/^VERSION=//p' "$new" | head -n 1)
+  if [ -n "$nv" ] && version_newer "$VERSION" "$nv"; then
+    # 远端比本机旧（比如本机是更新过的开发版）：只顺便更新 ipatool / apkeep，不覆盖脚本。
+    say_warn "远端脚本 $nv 比本机 $VERSION 旧，不覆盖本机，只检查 ipatool 和 apkeep"
+    rm -f "$new"
+    lock_take
+    detect_os
+    install_ipatool
+    [ -x "$BASE/bin/apkeep" ] && cfg_set apkeep_bin "$BASE/bin/apkeep"
+    lock_release
+    return 0
+  fi
   if [ -n "$nv" ] && version_newer "$nv" "$VERSION"; then
     say_info "新版本 $nv（现在 $VERSION），开始更新"
   else
@@ -6315,7 +6448,7 @@ do_upgrade() {
 do_uninstall() {
   [ -f "$CONF" ] || [ -d "$BASE" ] || die "没装过"
   detect_os
-  ask_yn "确定卸载吗？会删掉 $BASE（包括 Apple ID 登录凭证和没下完的文件）" n || exit 0
+  ask_yn "确定卸载吗？会删掉 $BASE（包括 Apple ID 登录凭证和没下完的文件）" n || return 0
   lock_take
   port=$(cfg_get listen_port 2>/dev/null || true)
   dom=$(cfg_get https_domain 2>/dev/null || true)
@@ -6361,15 +6494,15 @@ main_menu() {
       6) do_log ;;
       7) do_upgrade ;;
       8) (fresh_install) ;;
-      9) do_uninstall; exit 0 ;;
+      9) do_uninstall && exit 0 ;;
       s|S) do_swap ;;
-      *) exit 0 ;;
+      *) say_warn "没有这个选项" ;;
     esac
   done
 }
 
 usage() {
-  sed -n '2,32p' "$SELF" 2>/dev/null | sed 's/^#//'
+  sed -n '2,45p' "$SELF" 2>/dev/null | sed 's/^#//'
 }
 
 #----------------------------------------------------------------------
